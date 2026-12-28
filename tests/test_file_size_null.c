@@ -2,7 +2,7 @@
 #include "test.h"
 
 
-void test_impl()
+void test_impl(void)
 {
   long size = fsio_file_size(NULL);
 
@@ -10,7 +10,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

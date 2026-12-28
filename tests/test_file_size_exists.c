@@ -3,7 +3,7 @@
 #include <stdio.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *file = "./file_size_exists.txt";
   bool done  = fsio_write_text_file(file, "123456789");
@@ -18,7 +18,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

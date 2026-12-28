@@ -33,13 +33,12 @@ long fsio_file_size(char *file)
     return(-1);
   }
 
-  long current_position = ftell(fp);
-
-  fseek(fp, 0L, SEEK_END);
+  if (fseek(fp, 0L, SEEK_END) != 0)
+  {
+    fclose(fp);
+    return(-1);
+  }
   long size = ftell(fp);
-
-  // set back to original position
-  fseek(fp, current_position, SEEK_SET);
 
   fclose(fp);
 
@@ -130,18 +129,26 @@ bool fsio_copy_file_with_options(char *source, char *target, struct FsIOCopyFile
   }
 
   long file_size = fsio_file_size(source);
+  if (file_size < 0)
+  {
+    return(false);
+  }
+  if (!fsio_mkdirs_parent(target, FSIO_MODE_ALL))
+  {
+    return(false);
+  }
   if (!file_size)
   {
     return(fsio_create_empty_file(target));
   }
 
-  FILE *source_fp = fopen(source, "r");
+  FILE *source_fp = fopen(source, "rb");
   if (source_fp == NULL)
   {
     return(false);
   }
 
-  FILE *target_fp = fopen(target, "w");
+  FILE *target_fp = fopen(target, "wb");
   if (target_fp == NULL)
   {
     fclose(source_fp);
@@ -184,7 +191,10 @@ bool fsio_copy_file_with_options(char *source, char *target, struct FsIOCopyFile
   } while (left_to_read > 0);
 
   fclose(source_fp);
-  fclose(target_fp);
+  if (fclose(target_fp) != 0)
+  {
+    delete_file = true;
+  }
 
   if (delete_file)
   {
@@ -250,9 +260,9 @@ enum FsIOError fsio_move_file_with_options(char *source, char *target, struct Fs
   copy_options.write_retries          = options.write_retries;
   copy_options.retry_interval_seconds = options.retry_interval_seconds;
   bool copy_done = fsio_copy_file_with_options(source, target, copy_options);
-  if (copy_done)
+  if (copy_done && !fsio_remove(source))
   {
-    fsio_remove(source);
+    return(FSIO_ERROR_SEE_ERRNO);
   }
 
   if (!copy_done)
@@ -312,6 +322,10 @@ char *fsio_file_extension(char *path)
   }
 
   char *extension = malloc(sizeof(char) * (extension_length + 1));
+  if (extension == NULL)
+  {
+    return(NULL);
+  }
   for (size_t index = 0; index < extension_length; index++)
   {
     extension[index] = path[extension_index + index];
@@ -365,6 +379,10 @@ char *fsio_join_paths(char *path1, char *path2)
   }
 
   char *concat_path = malloc(sizeof(char) * (concat_len + 1));
+  if (concat_path == NULL)
+  {
+    return(NULL);
+  }
 
   for (size_t index = 0; index < len1; index++)
   {
@@ -439,7 +457,7 @@ bool fsio_mkdir(char *directory, mode_t mode)
 
   int result = mkdir(directory, mode);
 
-  if (result == 0 || errno == EEXIST)
+  if (result == 0 || (errno == EEXIST && fsio_dir_exists(directory)))
   {
     return(true);
   }
@@ -461,6 +479,10 @@ bool fsio_mkdirs(char *directory, mode_t mode)
   }
 
   char *directory_mutable = strdup(directory);
+  if (directory_mutable == NULL)
+  {
+    return(false);
+  }
 
   for (char *path = directory_mutable; *path != 0; path++)
   {
@@ -495,6 +517,10 @@ bool fsio_mkdirs_parent(char *path, mode_t mode)
   }
 
   char *path_clone = strdup(path);
+  if (path_clone == NULL)
+  {
+    return(false);
+  }
   char *directory  = dirname(path_clone);
 
   if (directory == NULL)
@@ -533,12 +559,16 @@ bool fsio_chmod_recursive(char *path, mode_t mode)
 
 bool fsio_recursive_operation(char *path, bool (*callback)(struct FsIORecursiveCallbackInfo), void *context)
 {
-  if (path == NULL)
+  if (path == NULL || callback == NULL)
   {
     return(false);
   }
 
   struct StringBuffer *buffer = stringbuffer_new();
+  if (buffer == NULL)
+  {
+    return(false);
+  }
   bool                done    = _fsio_recursive_operation(path, callback, context, buffer);
   stringbuffer_release(buffer);
 
@@ -597,8 +627,17 @@ static bool _fsio_write_file(char *file, char *content, char *mode, bool is_text
     return(false);
   }
 
-  fflush(fp);
-  fclose(fp);
+  if (fflush(fp) != 0)
+  {
+    fclose(fp);
+    remove(file);
+    return(false);
+  }
+  if (fclose(fp) != 0)
+  {
+    remove(file);
+    return(false);
+  }
 
   return(true);
 }
@@ -628,13 +667,19 @@ static char *_fsio_read_file_with_options(char *file, char *mode, struct FsIORea
   {
     left_to_read = options.max_read_limit;
 
-    if (options.tail)
+    if (options.tail && fseek(fp, (-1) * left_to_read, SEEK_END) != 0)
     {
-      fseek(fp, (-1) * left_to_read, SEEK_END);
+      fclose(fp);
+      return(NULL);
     }
   }
 
   struct StringBuffer *buffer                          = stringbuffer_new();
+  if (buffer == NULL)
+  {
+    fclose(fp);
+    return(NULL);
+  }
   char                io_buffer[FSIO_READ_BUFFER_SIZE] = { 0 };
   do
   {
@@ -659,8 +704,20 @@ static char *_fsio_read_file_with_options(char *file, char *mode, struct FsIORea
       left_to_read = left_to_read - (long)read;
     }
 
-    stringbuffer_append_binary(buffer, io_buffer, 0, read);
+    if (!stringbuffer_append_binary(buffer, io_buffer, 0, read))
+    {
+      fclose(fp);
+      stringbuffer_release(buffer);
+      return(NULL);
+    }
   } while (left_to_read > 0);
+
+  if (ferror(fp))
+  {
+    fclose(fp);
+    stringbuffer_release(buffer);
+    return(NULL);
+  }
 
   fclose(fp);
 
@@ -682,6 +739,11 @@ static bool _fsio_chmod_recursive_callback(struct FsIORecursiveCallbackInfo info
 {
   mode_t *mode = (mode_t *)info.context;
 
+  if (mode == NULL)
+  {
+    return(false);
+  }
+
   return(chmod(info.path, mode[0]) == 0);
 }
 
@@ -693,6 +755,12 @@ static bool _fsio_recursive_operation(char *path, bool (*callback)(struct FsIORe
   info.context = context;
   info.path    = path;
   info.is_file = true;
+
+  struct stat link_info;
+  if (lstat(path, &link_info) == 0 && S_ISLNK(link_info.st_mode))
+  {
+    return(callback(info));
+  }
 
   if (fsio_file_exists(path))
   {
@@ -716,12 +784,22 @@ static bool _fsio_recursive_operation(char *path, bool (*callback)(struct FsIORe
         continue;
       }
 
-      stringbuffer_append_string(buffer, path);
-      stringbuffer_append(buffer, '/');
-      stringbuffer_append_string(buffer, entry->d_name);
+      if (!stringbuffer_append_string(buffer, path) ||
+          !stringbuffer_append(buffer, '/') ||
+          !stringbuffer_append_string(buffer, entry->d_name))
+      {
+        stringbuffer_clear(buffer);
+        closedir(directory);
+        return(false);
+      }
 
       char *entry_path = stringbuffer_to_string(buffer);
       stringbuffer_clear(buffer);
+      if (entry_path == NULL)
+      {
+        closedir(directory);
+        return(false);
+      }
 
       bool done = false;
       if (fsio_dir_exists(entry_path))

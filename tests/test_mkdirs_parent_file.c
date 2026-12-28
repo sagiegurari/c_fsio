@@ -3,7 +3,7 @@
 #include <unistd.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   bool exists = fsio_mkdirs_parent("./mkdirs_parent_file/1/2/3/file.txt", 0777);
 
@@ -20,7 +20,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

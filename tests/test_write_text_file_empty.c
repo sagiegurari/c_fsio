@@ -4,7 +4,7 @@
 #include <stdlib.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *file = "./write_text_file_empty.txt";
   bool done  = fsio_write_text_file(file, "");
@@ -18,7 +18,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

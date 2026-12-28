@@ -3,7 +3,7 @@
 #include <unistd.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *dir = "./mkdir_dir_parent_not_exists/1/2/3/";
 
@@ -15,7 +15,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

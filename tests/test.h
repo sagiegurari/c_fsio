@@ -5,8 +5,8 @@
 #include <stddef.h>
 #include <sys/stat.h>
 
-void test_run(void (*fn)());
-void test_fail();
+void test_run(void (*fn)(void));
+void test_fail(void);
 void assert_true(bool);
 
 void assert_string_equal(char *, char *);

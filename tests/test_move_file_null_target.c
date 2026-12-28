@@ -4,7 +4,7 @@
 #include <stdlib.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *file1 = "./move_file_exists_null_target.txt";
   bool done   = fsio_write_text_file(file1, "some\ncontent");
@@ -31,7 +31,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

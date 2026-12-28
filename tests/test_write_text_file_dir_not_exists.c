@@ -5,7 +5,7 @@
 #include <unistd.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *file = "./write_text_file_dir_not_exists/dir1/dir2/dir3/write_text_file_dir_not_exists.txt";
   bool done  = fsio_write_text_file(file, "some\ncontent");
@@ -23,7 +23,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

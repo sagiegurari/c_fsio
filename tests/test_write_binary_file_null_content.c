@@ -3,7 +3,7 @@
 #include <stdio.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *file = "./write_binary_file_null_text.bin";
   bool done  = fsio_write_binary_file(file, NULL, 0);
@@ -14,7 +14,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

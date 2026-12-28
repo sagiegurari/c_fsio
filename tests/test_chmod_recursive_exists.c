@@ -2,7 +2,7 @@
 #include "test.h"
 
 
-void test_impl()
+void test_impl(void)
 {
   char *file = "./_test_chmod_empty_file.txt";
   bool done  = fsio_create_empty_file(file);
@@ -22,7 +22,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }
