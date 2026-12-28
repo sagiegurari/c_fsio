@@ -4,7 +4,7 @@
 #include <stdlib.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *file = "./write_binary_file_overwrite.bin";
   bool done  = fsio_write_binary_file(file, "1", 1);
@@ -25,7 +25,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

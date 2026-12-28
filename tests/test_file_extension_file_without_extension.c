@@ -3,7 +3,7 @@
 #include <stdlib.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *extension = fsio_file_extension("dir.dir/temp");
 
@@ -15,7 +15,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

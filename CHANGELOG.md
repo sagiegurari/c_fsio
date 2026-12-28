@@ -1,5 +1,12 @@
 ## CHANGELOG
 
+### v0.5.5 (2026-12-28)
+
+* Require CMake 3.16
+* Update GitHub Actions (checkout v4, CodeQL v3, macos-26-intel)
+* Fix void function prototypes
+* Fix unchecked malloc/strdup, flush/close/seek/read errors, copy to missing parent directories and binary copy mode, mkdir succeeding for an existing file, NULL recursive callback, and recursive operations following symlinked directories
+
 ### v0.5.4
 
 * Maintenance: Update string_buffer dependency

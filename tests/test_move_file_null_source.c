@@ -4,7 +4,7 @@
 #include <stdlib.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   bool done = fsio_move_file(NULL, "./test.txt");
 
@@ -22,7 +22,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

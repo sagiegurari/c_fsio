@@ -4,7 +4,7 @@
 #include <stdlib.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *file = "./read_binary_file_with_options_max_size_bigger_tail.bin";
   bool done  = fsio_write_binary_file(file, "123456789", 9);
@@ -25,7 +25,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

@@ -3,7 +3,7 @@
 #include <unistd.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *dir = "./mkdir_dir";
 
@@ -20,7 +20,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

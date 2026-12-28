@@ -4,7 +4,7 @@
 #include <stdlib.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *file1 = "./move_file_exists1.txt";
   char *file2 = "./move_file_exists2.txt";
@@ -26,7 +26,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

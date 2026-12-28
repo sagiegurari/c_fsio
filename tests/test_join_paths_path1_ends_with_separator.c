@@ -3,7 +3,7 @@
 #include <stdlib.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *path = fsio_join_paths("/dir1/dir2/", "dir3/file.txt");
 
@@ -13,7 +13,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

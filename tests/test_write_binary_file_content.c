@@ -5,7 +5,7 @@
 #include <string.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *file    = "./write_binary_file_content.bin";
   char *content = "some\ncontent";
@@ -20,7 +20,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

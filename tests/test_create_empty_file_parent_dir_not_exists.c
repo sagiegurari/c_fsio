@@ -4,7 +4,7 @@
 #include <stdlib.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *file = "./create_empty_file_parent_dir_not_exists/dir1/dir2/file.txt";
   bool done  = fsio_create_empty_file(file);
@@ -22,7 +22,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

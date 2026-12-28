@@ -6,7 +6,7 @@
 #include <unistd.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *file    = "./write_binary_file_dir_not_exists/dir1/dir2/dir3/write_binary_file_dir_not_exists.bin";
   char *content = "some\ncontent";
@@ -25,7 +25,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

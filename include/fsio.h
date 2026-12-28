@@ -2,6 +2,7 @@
 #define FSIO_H
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 

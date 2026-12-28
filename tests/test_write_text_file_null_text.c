@@ -3,7 +3,7 @@
 #include <stdio.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *file = "./write_text_file_null_text.txt";
   bool done  = fsio_write_text_file(file, NULL);
@@ -14,7 +14,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

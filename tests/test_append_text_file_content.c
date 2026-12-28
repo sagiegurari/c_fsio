@@ -4,7 +4,7 @@
 #include <stdlib.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *file = "./_test_append/write_append_file_content.txt";
   bool done  = fsio_write_text_file(file, "some\ncontent\n");
@@ -25,7 +25,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }
