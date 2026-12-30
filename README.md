@@ -1,8 +1,6 @@
 # fsio
 
-[![CI](https://github.com/sagiegurari/c_fsio/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/sagiegurari/c_fsio/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/sagiegurari/c_fsio)](https://github.com/sagiegurari/c_fsio/releases)
-[![license](https://img.shields.io/github/license/sagiegurari/c_fsio)](https://github.com/sagiegurari/c_fsio/blob/master/LICENSE)
+[![CI](https://github.com/sagiegurari/c_fsio/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/sagiegurari/c_fsio/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/sagiegurari/c_fsio)](https://github.com/sagiegurari/c_fsio/releases) [![license](https://img.shields.io/github/license/sagiegurari/c_fsio)](https://github.com/sagiegurari/c_fsio/blob/master/LICENSE)
 
 > File System functions and utilities.
 
